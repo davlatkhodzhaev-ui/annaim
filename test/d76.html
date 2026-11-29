@@ -449,9 +449,9 @@ details.more > summary .srcb { margin-left: 8px; }
 .wt .trio .f b { font-family: var(--font-ar); font-weight: 400; font-size: calc(24px * var(--ars, 1) * var(--tsz, 1)); line-height: 1.45; direction: rtl; color: var(--zang); white-space: nowrap; }
 .wt .trio .f i { font-style: normal; font-size: 11.5px; font-weight: 700; color: var(--ink); margin-top: -2px; }
 .wt .tp:has(.trio) > .m1, .wt .tp:has(.trio) > .fb { grid-column: 1 / -1; }
-.wt .cl { flex: 0 0 auto; display: inline-flex; flex-direction: row-reverse; align-items: center; gap: 6px; padding: 0 10px; min-height: 30px; border: 1px solid var(--line); border-radius: 999px; background: var(--bg); }   /* d75: кичик, бир қаторда */
+.wt .cl { flex: 1 1 0; min-width: 80px; display: flex; flex-direction: column; align-items: center; padding: 3px 8px 4px; border: 1px solid var(--line); border-radius: 12px; background: var(--bg); }   /* d75: кичик, бир қаторда */
 .wt .cl b { font-family: var(--font-ar); font-weight: 400; font-size: calc(18px * var(--ars, 1)); line-height: 1.5; direction: rtl; color: var(--ink); }
-.wt .cl i { font-style: normal; font-size: 12px; color: var(--muted); }
+.wt .cl i { font-style: normal; font-size: 11.5px; color: var(--muted); }
 .wt ol { margin: 12px 0 4px; padding-left: 22px; }
 .wt li { font-size: 15.5px; line-height: 1.4; margin: 3px 0; }
 .wt .ft2 { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-top: 10px; padding-top: 10px; border-top: 1px solid var(--line); }
@@ -462,7 +462,7 @@ details.more > summary .srcb { margin-left: 8px; }
 .wt .sv2 { display: inline-flex; align-items: center; gap: 6px; min-height: 44px; padding: 0 16px; border-radius: 999px; border: 0; background: var(--accent); color: var(--accent-ink); font-size: 14px; font-weight: 600; }
 .wt .sv2[aria-pressed="true"] { background: var(--accent-soft); color: var(--accent-deep); }
 /* vfsave (2026-11-21): «музореъ»/«амр» ёзуви ва феъл шакли номи қалин; кичик «Сақлаш» */
-.wt .cl i { font-weight: 600; color: var(--muted); }
+.wt .cl i { font-weight: 700; color: var(--ink); }
 .vft { cursor: pointer; }
 .vft .gloss .tn { font-weight: 700; color: var(--ink); }
 .vft .gloss { display: block; -webkit-line-clamp: unset; overflow: visible; }
@@ -2358,7 +2358,8 @@ function wordCardToza(x) {
     if (muz.length) cells.push(['музореъ', muz.join('، ')]);
     if (amr) cells.push(['амр', amr]);
   } else if (f.plural_form) cells.push(['кўплиги', String(f.plural_form).split(/[,،]/).slice(0, 2).join('، ')]);
-  const trio = (f.form_type === 'verb' && cells.length) ? h('div', { class: 'trio' }, [['мозий', f.arabic_word], ...cells].map(([l, v]) => h('span', { class: 'f' }, h('b', { lang: 'ar' }, v), h('i', {}, l)))) : null;   // d75
+  const trio = (false && f.form_type === 'verb' && cells.length) ?   /* d76: музореъ/амр яна олдинги жойида (катакларда), трио ўчирилди */
+       h('div', { class: 'trio' }, [['мозий', f.arabic_word], ...cells].map(([l, v]) => h('span', { class: 'f' }, h('b', { lang: 'ar' }, v), h('i', {}, l)))) : null;   // d75
   if (trio) cells.length = 0;
   const trs = (f.translations || []).filter(t => t.meaning);
   const sum = trs.length ? (trs[0].label ? trs[0].label + ' ' : '') + trs[0].meaning : (base.equivalent_to ? '= ' + base.equivalent_to.join(', ') : '—');
