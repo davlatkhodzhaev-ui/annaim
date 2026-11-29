@@ -3272,4 +3272,60 @@ if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.
   window.addEventListener('load', () => { navigator.serviceWorker.register('sw.js').then((r) => { try { r.update(); } catch (x) {} }).catch(() => {}); });
 }
 </script>
+<style id="kanz-upd-css">
+.upd-ov { position: fixed; inset: 0; z-index: 9999; background: rgba(10,16,14,.55); display: flex; align-items: center; justify-content: center; padding: 24px max(20px, env(safe-area-inset-right,0px)) 24px max(20px, env(safe-area-inset-left,0px)); }
+.upd-card { width: 100%; max-width: 340px; background: var(--surface, #fff); color: var(--ink, #1F2924); border-radius: 24px; padding: 26px 22px 18px; text-align: center; box-shadow: 0 18px 48px rgba(0,0,0,.28); }
+.upd-ic { width: 64px; height: 64px; margin: 0 auto 14px; border-radius: 20px; display: grid; place-items: center; background: var(--accent-soft, #E7EFEA); color: var(--accent, #2F5241); }
+.upd-ic svg { width: 30px; height: 30px; }
+.upd-card h2 { margin: 0 0 8px; font-size: 19px; font-weight: 700; text-wrap: balance; }
+.upd-card p { margin: 0 0 20px; font-size: 14.5px; line-height: 1.5; color: var(--muted, #5E6B64); }
+.upd-go { display: block; width: 100%; min-height: 48px; border: 0; border-radius: 999px; background: var(--goldbtn, #C85A3F); color: var(--goldink, #fff); font: inherit; font-size: 16px; font-weight: 700; text-decoration: none; line-height: 48px; }
+.upd-later { display: block; width: 100%; min-height: 44px; margin-top: 6px; border: 0; background: none; color: var(--muted, #5E6B64); font: inherit; font-size: 15px; font-weight: 600; }
+</style>
+<script id="kanz-upd">
+(() => {
+  const BUILD = 77;   // d77 ва ундан кейинги йиғмалар рақами
+  const VURL = 'https://davlatkhodzhaev-ui.github.io/annaim/version.json';
+  const STORE = { ios: 'https://apps.apple.com/app/id6838883913', android: 'https://play.google.com/store/apps/details?id=uz.kanz.lugat' };
+  const plat = (window.Capacitor && typeof Capacitor.getPlatform === 'function') ? Capacitor.getPlatform() : 'web';
+  let test = null; try { test = new URLSearchParams(location.search).get('updtest'); } catch (e) {}
+  if (plat === 'web' && !test) return;
+  const LK = 'kanz-upd-later';
+  let shown = false;
+  function show(hard) {
+    if (shown) return; shown = true;
+    const url = STORE[plat] || STORE.ios;
+    const ov = document.createElement('div'); ov.className = 'upd-ov'; ov.setAttribute('role', 'dialog'); ov.setAttribute('aria-modal', 'true');
+    ov.innerHTML = '<div class="upd-card"><div class="upd-ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12"/><path d="m7 10 5 5 5-5"/><path d="M5 21h14"/></svg></div>'
+      + '<h2>Янги версия чиқди</h2>'
+      + '<p>' + (hard ? 'Бу версия эскирди. Kanz\'дан фойдаланишни давом эттириш учун иловани янгиланг.' : 'Kanz\'нинг янги версиясида луғат ва кўриниш яхшиланди. Янгилаб олишингизни тавсия қиламиз.') + '</p>'
+      + '<a class="upd-go" target="_blank" rel="noopener"></a>'
+      + (hard ? '' : '<button class="upd-later" type="button">Кейинроқ</button>') + '</div>';
+    const a = ov.querySelector('.upd-go'); a.href = url; a.textContent = 'Янгилаш';
+    const later = ov.querySelector('.upd-later');
+    if (later) later.addEventListener('click', () => { try { localStorage.setItem(LK, String(Date.now())); } catch (e) {} ov.remove(); shown = false; });
+    document.body.appendChild(ov);
+  }
+  async function check() {
+    let v = null;
+    if (test) v = test === 'hard' ? { min: BUILD + 1, latest: BUILD + 1 } : { min: 0, latest: BUILD + 1 };
+    else {
+      try {
+        const ctl = new AbortController(); const tm = setTimeout(() => ctl.abort(), 6000);
+        const r = await fetch(VURL + '?t=' + Date.now(), { cache: 'no-store', signal: ctl.signal }); clearTimeout(tm);
+        const j = await r.json(); v = j[plat] || j;
+      } catch (e) { return; }   // интернет йўқ — ойна чиқмайди
+    }
+    const min = +v.min || 0, latest = +v.latest || 0;
+    if (BUILD < min) return show(true);
+    if (BUILD < latest) {
+      let t = 0; try { t = +localStorage.getItem(LK) || 0; } catch (e) {}
+      if (test || Date.now() - t > 24 * 3600 * 1000) show(false);
+    }
+  }
+  const go = () => setTimeout(check, 1200);
+  if (document.readyState === 'complete') go(); else window.addEventListener('load', go);
+  document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') setTimeout(check, 800); });
+})();
+</script>
 </html>
