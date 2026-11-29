@@ -500,9 +500,8 @@ body { background: var(--bg); }
 :root[data-look="toza"] .hband { border-radius: 0 0 26px 26px !important; }
 :root[data-look="toza"] #tabs { width: calc(100% - 24px) !important; max-width: 456px !important; bottom: calc(10px + env(safe-area-inset-bottom, 0px)) !important; padding-bottom: 0 !important; border-radius: 22px !important; box-shadow: var(--bar-sh) !important; }
 :root[data-look="toza"] #tabs a { min-height: 60px !important; }
-:root[data-look="toza"] #tabs a.on::before { background: var(--tabline) !important; width: 34px !important; height: 4px !important; }
+:root[data-look="toza"] #tabs a.on::before { display: none !important; }
 :root[data-look="toza"] .sw[aria-checked="true"] { background: var(--accent) !important; }
-:root[data-look="toza"] #tabs { background: var(--tabglass) !important; -webkit-backdrop-filter: blur(14px) saturate(140%); backdrop-filter: blur(14px) saturate(140%); }
 </style>
 
 
