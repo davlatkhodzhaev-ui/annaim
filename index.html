@@ -362,6 +362,14 @@ body{margin:0}
 :root[data-look="toza"] .sw { background: var(--muted); }
 :root[data-look="toza"] .sw[aria-checked="true"] { background: var(--accent); }
 :root[data-look="toza"] .sw::after { background: var(--surface); }
+:root { --band: #0B6B4F; } @media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) { --band: #0C5A44; } } :root[data-theme="dark"] { --band: #0C5A44; }   /* d75: панел — тугмалар ранги */
+:root { --tabgold: #E2B654; } @media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) { --tabgold: #E8C068; } } :root[data-theme="dark"] { --tabgold: #E8C068; }
+:root[data-look="toza"] #view .flt button.on, .seg button[aria-pressed="true"] { color: var(--tabgold); background: var(--band); border-color: var(--band); } .sw[aria-checked="true"], :root[data-look="toza"] .sw[aria-checked="true"] { background: var(--band); }   /* d75: яшил тугмалардаги оқ ёзув — тилларанг (муаллиф: «қолган ҳамма тугмага») */
+:root { --goldbtn: #E9A63A; } @media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) { --goldbtn: #E3A447; } } :root[data-theme="dark"] { --goldbtn: #E3A447; }
+:root[data-look="toza"] #view .flt button.on, .seg button[aria-pressed="true"] { background: var(--goldbtn); border-color: var(--goldbtn); color: #FFFFFF; font-weight: 700; }   /* d75: танланган тугма — тўлиқ тилларанг (муаллиф сурати) */
+:root[data-look="toza"] .hband .search .link { background: var(--goldbtn); color: #FFFFFF !important; font-weight: 700; padding: 0 16px !important; min-height: 38px !important; border-radius: 999px; }
+/* d75: қоронғи режим палитраси (муаллиф, 2026-11-27): фон #121A1A, карточка #202A2A, панел #075E54, тугма #D4AF37, матн #F1F1E8 / #AAB8B2 */
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) { --bg:#121A1A; --surface:#202A2A; --line:#2F3B3B; --ink:#F1F1E8; --muted:#AAB8B2; --band:#075E54; --band-ink:#F1F1E8; --tabgold:#D4AF37; --goldbtn:#D4AF37; --accent-soft:#1E3631; color-scheme: dark; } } :root[data-theme="dark"] { --bg:#121A1A; --surface:#202A2A; --line:#2F3B3B; --ink:#F1F1E8; --muted:#AAB8B2; --band:#075E54; --band-ink:#F1F1E8; --tabgold:#D4AF37; --goldbtn:#D4AF37; --accent-soft:#1E3631; color-scheme: dark; }
 /* toza10c */ :root[data-look="toza"] .sheet { box-shadow: none; border-top: 1px solid var(--line); background: var(--surface); }
 /* сарлавҳалар оддий ёзувда */
 :root[data-look="toza"] .lbl, :root[data-look="toza"] .day .k, :root[data-look="toza"] .sheet h3 { text-transform: none; letter-spacing: 0; font-size: 15px; font-weight: 600; color: var(--ink); }
@@ -434,10 +442,16 @@ details.more > summary .srcb { margin-left: 8px; }
 .wt .lkm { margin-top: 10px; } #view .wt .lkm .lk1 { font-size: calc(17px * var(--tsz, 1)); font-weight: 500; }   /* d73-1: «= …» сўзнинг маъноси (тенг сўздан) */
 .wt .gm span { font-family: var(--font-ar); font-size: calc(20px * var(--ars, 1)); color: var(--ink); }
 .wt .w { grid-column: 2; grid-row: 1 / span 3; font-family: var(--font-ar); font-size: calc(36px * var(--ars, 1)); line-height: 1.5; direction: rtl; color: var(--accent); white-space: nowrap; align-self: center; }
-.wt .cells { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 12px; }
-.wt .cl { flex: 1 1 0; min-width: 96px; display: flex; flex-direction: column; align-items: center; padding: 6px 10px; border: 1px solid var(--line); border-radius: 14px; background: var(--bg); }
-.wt .cl b { font-family: var(--font-ar); font-weight: 400; font-size: calc(22px * var(--ars, 1)); line-height: 1.6; direction: rtl; color: var(--ink); }
-.wt .cl i { font-style: normal; font-size: 13px; color: var(--muted); }
+.wt .cells { display: flex; gap: 6px; flex-wrap: wrap; margin-top: 8px; }
+:root { --zang: var(--accent); }
+.wt .trio { grid-column: 2; grid-row: 1; display: flex; flex-direction: row-reverse; align-items: flex-start; gap: 14px; direction: ltr; }   /* d75 «Д» */
+.wt .trio .f { display: flex; flex-direction: column; align-items: center; }
+.wt .trio .f b { font-family: var(--font-ar); font-weight: 400; font-size: calc(24px * var(--ars, 1) * var(--tsz, 1)); line-height: 1.45; direction: rtl; color: var(--zang); white-space: nowrap; }
+.wt .trio .f i { font-style: normal; font-size: 11.5px; font-weight: 700; color: var(--ink); margin-top: -2px; }
+.wt .tp:has(.trio) > .m1, .wt .tp:has(.trio) > .fb { grid-column: 1 / -1; }
+.wt .cl { flex: 1 1 0; min-width: 80px; display: flex; flex-direction: column; align-items: center; padding: 3px 8px 4px; border: 1px solid var(--line); border-radius: 12px; background: var(--bg); }   /* d75: кичик, бир қаторда */
+.wt .cl b { font-family: var(--font-ar); font-weight: 400; font-size: calc(18px * var(--ars, 1)); line-height: 1.5; direction: rtl; color: var(--ink); }
+.wt .cl i { font-style: normal; font-size: 11.5px; color: var(--muted); }
 .wt ol { margin: 12px 0 4px; padding-left: 22px; }
 .wt li { font-size: 15.5px; line-height: 1.4; margin: 3px 0; }
 .wt .ft2 { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-top: 10px; padding-top: 10px; border-top: 1px solid var(--line); }
@@ -469,6 +483,27 @@ details.more > summary .srcb { margin-left: 8px; }
 @keyframes ldgspin { to { transform: rotate(360deg); } }
 @media (prefers-reduced-motion: reduce) { .ldg .spin { animation: none; } }
 </style>
+<style id="d76-andalus">
+/* d76: Б вариант + «Андалус» палитраси (ёруғ) ва муаллиф берган қоронғи палитра (2026-11-29) */
+:root[data-look="toza"] { --bg:#FAF8F5; --surface:#FFFFFF; --line:#E8E3DA; --ink:#1F2924; --hink:#1F2924; --muted:#5E6B64; --accent:#2F5241; --accent-ink:#FFFFFF; --accent-soft:#E7EFEA; --band:#2F5241; --band-ink:#FAF8F5; --goldbtn:#C85A3F; --goldink:#FFFFFF; --tabgold:#C85A3F; --chip:#ECE8E1; --zang:#2F5241; --tabline:#E07A5F; --card-sh:0 1px 1px rgba(31,41,36,.05), 0 6px 18px rgba(31,41,36,.07); --bar-sh:0 8px 24px rgba(31,41,36,.28); --tabglass:rgba(47,82,65,.80); color-scheme: light; }
+@media (prefers-color-scheme: dark) { :root[data-look="toza"]:not([data-theme="light"]) { --bg:#0F1715; --surface:#182622; --line:#23352F; --ink:#F3F4F6; --hink:#F3F4F6; --muted:#9CA3AF; --accent:#6EE7B7; --accent-ink:#0F1715; --accent-soft:#243A33; --band:#182622; --band-ink:#F3F4F6; --goldbtn:#E6B34B; --goldink:#0F1715; --tabgold:#E6B34B; --chip:#23352F; --zang:#6EE7B7; --tabline:#E6B34B; --card-sh:0 1px 2px rgba(0,0,0,.35); --bar-sh:0 8px 24px rgba(0,0,0,.55); --tabglass:rgba(24,38,34,.72); color-scheme: dark; } }
+:root[data-look="toza"][data-theme="dark"] { --bg:#0F1715; --surface:#182622; --line:#23352F; --ink:#F3F4F6; --hink:#F3F4F6; --muted:#9CA3AF; --accent:#6EE7B7; --accent-ink:#0F1715; --accent-soft:#243A33; --band:#182622; --band-ink:#F3F4F6; --goldbtn:#E6B34B; --goldink:#0F1715; --tabgold:#E6B34B; --chip:#23352F; --zang:#6EE7B7; --tabline:#E6B34B; --card-sh:0 1px 2px rgba(0,0,0,.35); --bar-sh:0 8px 24px rgba(0,0,0,.55); --tabglass:rgba(24,38,34,.72); color-scheme: dark; }
+body { background: var(--bg); }
+:root[data-look="toza"] .wc, :root[data-look="toza"] .set, :root[data-look="toza"] .group { border: 0 !important; box-shadow: var(--card-sh) !important; background: var(--surface) !important; }
+:root[data-look="toza"] .seg { padding: 3px !important; gap: 2px; border: 0 !important; background: var(--chip) !important; border-radius: 999px !important; }
+:root[data-look="toza"] .seg button { border: 0 !important; border-radius: 999px !important; min-height: 34px !important; padding: 0 14px !important; font-weight: 500; color: var(--ink); }
+:root[data-look="toza"] .seg button[aria-pressed="true"] { background: var(--goldbtn) !important; color: var(--goldink) !important; font-weight: 600 !important; box-shadow: 0 1px 2px rgba(0,0,0,.12), 0 2px 6px rgba(0,0,0,.12); }
+:root[data-look="toza"] #view .flt { gap: 5px !important; flex-wrap: nowrap !important; }
+:root[data-look="toza"] #view .flt button { height: 34px !important; padding: 0 9px !important; border-radius: 999px !important; font-size: 12px !important; border: 0 !important; background: var(--chip) !important; color: var(--ink) !important; }
+:root[data-look="toza"] #view .flt button.on { background: var(--goldbtn) !important; color: var(--goldink) !important; font-weight: 600 !important; box-shadow: 0 2px 6px rgba(0,0,0,.15); }
+:root[data-look="toza"] .hband .search .link { background: var(--goldbtn) !important; color: var(--goldink) !important; min-height: 32px !important; padding: 0 14px !important; font-size: 13px; font-weight: 600 !important; box-shadow: 0 1px 3px rgba(0,0,0,.15); }
+:root[data-look="toza"] .hband { border-radius: 0 0 26px 26px !important; }
+:root[data-look="toza"] #tabs { width: calc(100% - 24px) !important; max-width: 456px !important; bottom: calc(10px + env(safe-area-inset-bottom, 0px)) !important; padding-bottom: 0 !important; border-radius: 22px !important; box-shadow: var(--bar-sh) !important; }
+:root[data-look="toza"] #tabs a { min-height: 60px !important; }
+:root[data-look="toza"] #tabs a.on::before { display: none !important; }
+:root[data-look="toza"] .sw[aria-checked="true"] { background: var(--accent) !important; }
+</style>
+
 
 <div id="app"><div id="view"></div></div>
 <nav id="tabs" hidden aria-label="Асосий меню"></nav>
@@ -936,7 +971,8 @@ function exHits(text) {
 // sec: 'w' сўзлар, 'vf' феъл шакллари, 'ex' мисоллар. «Ҳозирги»да олдингидек (фақат n таси).
 let LFK = 'all';
 const wordG = (f) => f.grammar_tag || { verb: 'v', noun: 'n', adjective: 'adj' }[f.form_type] || 'o';
-const secG = (sec, x) => sec === 'w' ? wordG(x.f) : sec === 'vf' ? 'v' : 'ex';
+const fgOf = (g) => g === 'adj' ? 'n' : (g === 'v' || g === 'n') ? g : 'h';   // d75: фильтрда сифат — исм ичида, қолганлари «Ҳарф»
+const secG = (sec, x) => sec === 'w' ? fgOf(wordG(x.f)) : sec === 'vf' ? 'v' : 'ex';
 function limList(arr, fn, n, sec, attrs) {
   const L = h('div', Object.assign({ class: 'list', 'data-sec': sec }, attrs || {}));
   L._all = arr; L._fn = fn; L._r = 0; L._sec = sec;
@@ -2322,6 +2358,9 @@ function wordCardToza(x) {
     if (muz.length) cells.push(['музореъ', muz.join('، ')]);
     if (amr) cells.push(['амр', amr]);
   } else if (f.plural_form) cells.push(['кўплиги', String(f.plural_form).split(/[,،]/).slice(0, 2).join('، ')]);
+  const trio = (false && f.form_type === 'verb' && cells.length) ?   /* d76: музореъ/амр яна олдинги жойида (катакларда), трио ўчирилди */
+       h('div', { class: 'trio' }, [['мозий', f.arabic_word], ...cells].map(([l, v]) => h('span', { class: 'f' }, h('b', { lang: 'ar' }, v), h('i', {}, l)))) : null;   // d75
+  if (trio) cells.length = 0;
   const trs = (f.translations || []).filter(t => t.meaning);
   const sum = trs.length ? (trs[0].label ? trs[0].label + ' ' : '') + trs[0].meaning : (base.equivalent_to ? '= ' + base.equivalent_to.join(', ') : '—');
   // d73-1: «= …» деб босилган сўз (ўз маъноси босилмаган): тенг сўзнинг маъноси карточканинг ўзида (очилганда кўринадиган маъно — linkedOf).
@@ -2336,7 +2375,7 @@ function wordCardToza(x) {
     h('button', { class: 'ib', 'aria-label': 'Улашиш', title: 'Улашиш', onclick: (ev) => { ev.stopPropagation(); shareText(wordText(f)); } }, svg(ICON.share, 20)));
   // ozak-6: ҳамма маънолар рақами билан (китобдаги рақам), матн json даги каби; биринчи маъно кесилмайди
   const box = h('div', { class: 'wc wt', 'data-g': g, onclick: () => openAt(x.e, f) },
-    h('div', { class: 'tp' }, h('span', { class: 'tg2' }, { v: 'Феъл', n: 'Исм', adj: 'Сифат' }[g] || 'Сўз'), h('span', { class: 'w', lang: 'ar' }, f.arabic_word),
+    h('div', { class: 'tp' }, h('span', { class: 'tg2' }, { v: 'Феъл', n: 'Исм', adj: 'Сифат' }[g] || 'Сўз'), trio || h('span', { class: 'w', lang: 'ar' }, f.arabic_word),
       (trs.length > 1 || (sum === '—' && ltr.length) || giM.length) ? '' : h('div', { class: 'm1' }, sum), fb ? h('div', { class: 'fb' }, fb) : ''),   // bet-а: маъно биттадан кўп бўлса фақат рақамли рўйхат
     x.gm ? h('div', { class: 'gm' }, h('span', { lang: 'ar' }, x.gm), ' — масдар · қоида бўйича, китобда босилмаган') : '',
     x.via ? h('div', { class: 'via' }, `${f.arabic_word} сўзининг ${x.via}`) : '',
@@ -2600,7 +2639,7 @@ function welcome(n) {
 // ---------- бош экран ----------
 let query = '', letter = '';
 // d70: клавиатурадаги Enter / «→» / «Қидириш»: дарров қидиради (run), клавиатура ёпилади, рўйхат бошидан кўринади
-function onEnter(input, run) { input.addEventListener('keydown', (ev) => { if (ev.key !== 'Enter' || ev.isComposing) return; ev.preventDefault(); run(); TYP.press = false; window.scrollTo(0, 0); input.blur(); window.scrollTo(0, 0); requestAnimationFrame(() => window.scrollTo(0, 0)); }); }
+function onEnter(input, run) { input.addEventListener('keydown', (ev) => { if (ev.key !== 'Enter' && ev.keyCode !== 13) return; ev.preventDefault(); if (ev.isComposing || ev.keyCode === 229) { setTimeout(() => { run(); TYP.press = false; input.blur(); window.scrollTo(0, 0); }, 0); return; } run(); TYP.press = false; window.scrollTo(0, 0); input.blur(); window.scrollTo(0, 0); requestAnimationFrame(() => window.scrollTo(0, 0)); }); }
 const LETTERS = 'ا ب ت ث ج ح خ د ذ ر ز س ش ص ض ط ظ ع غ ف ق ك ل م ن ه و ي'.split(' ');
 function wordOfDay() {
   const pool = []; DATA.forEach(e => e.derivatives.forEach(f => { if ((f.translations || []).length) pool.push({ e, f }); }));
@@ -2635,18 +2674,18 @@ function renderHome() {
   // flt8: «Янги»да фильтр бўлимлар бўйича: Феъл = феъл сўзлари + «Феъл шакллари», Исм/Сифат = шу сўзлар, Мисол = мисоллар; мақолалар фақат «Ҳаммаси»да
   const secOn = (el) => { const sc = el.dataset.sec;
     if (!sc) return el.matches('.count') && /gold/.test(el.getAttribute('style') || '');
-    if (sc === 'w') { const L = el.matches('.list') ? el : el.querySelector('.list[data-sec="w"]'); return !!L && !!L._all && L._all.some(x => wordG(x.f) === fk); }
+    if (sc === 'w') { const L = el.matches('.list') ? el : el.querySelector('.list[data-sec="w"]'); return !!L && !!L._all && L._all.some(x => fgOf(wordG(x.f)) === fk); }
     return sc === 'vf' ? fk === 'v' : sc === 'ex' ? fk === 'ex' : false; };
   const applyF = () => { LFK = fk; [...body.children].forEach(el => el.classList.toggle('fx-off', fk !== 'all' && !secOn(el)));
     body.querySelectorAll('details[data-sec]').forEach(d => { if (fk !== 'all' && !d.classList.contains('fx-off')) d.open = true; });
     body.querySelectorAll('.list[data-sec]').forEach(limLabel);
-    body.querySelectorAll('.wc').forEach(e => { e.hidden = !(fk === 'all' || e.dataset.g === fk); }); };
+    body.querySelectorAll('.wc').forEach(e => { e.hidden = !(fk === 'all' || fgOf(e.dataset.g) === fk); }); };
   body.addEventListener('lgrow', () => applyF());
-  const paintFlt = () => { const c = { all: 0, v: 0, n: 0, adj: 0, ex: 0 };   // flt8: ҳақиқий умумий сон (кўрсатилган қисми эмас)
+  const paintFlt = () => { const c = { all: 0, v: 0, n: 0, h: 0, ex: 0 };   // flt8: ҳақиқий умумий сон (кўрсатилган қисми эмас)
     body.querySelectorAll('.list[data-sec]').forEach(L => (L._all || []).forEach(x => { const g = secG(L._sec, x); c.all++; if (c[g] !== undefined) c[g]++; }));
     if (!c.all) { fltEl.hidden = true; fltEl.replaceChildren(); return; }   // d70-5б: эски рақамлар қолмайди
     fltEl.hidden = false;
-    fltEl.replaceChildren(...[['all', 'Ҳаммаси'], ['v', 'Феъл'], ['n', 'Исм'], ['adj', 'Сифат'], ['ex', 'Мисол']].map(([k, l]) => h('button', { class: fk === k ? 'on' : '', disabled: k !== 'all' && !c[k] ? true : null, onclick: () => { fk = k; applyF(); paintFlt(); } }, l + '\u2009·\u2009' + c[k]))); };
+    fltEl.replaceChildren(...[['all', 'Ҳаммаси'], ['v', 'Феъл'], ['n', 'Исм'], ['h', 'Ҳарф'], ['ex', 'Мисол']].map(([k, l]) => h('button', { class: fk === k ? 'on' : '', disabled: k !== 'all' && !c[k] ? true : null, onclick: () => { fk = k; applyF(); paintFlt(); } }, l + '\u2009·\u2009' + c[k]))); };
   const fill = () => { LFK = 'all'; fk = 'all'; fill0(); paintFlt(); paintRec(); };
   const fill0 = () => {
     const active = query.trim() || letter;
@@ -2734,10 +2773,10 @@ function renderHome() {
           return h('button', { class: 'round lngb', 'data-nolat': true, 'data-l': toCyr ? 'Кирилл' : 'Lotin', 'aria-label': lab, title: lab,
             onclick: () => { S.lang = S.lang === 'lat' ? 'cyr' : 'lat'; save(); route(); } }, svg(ICON.lang, 22)); })(),
         h('a', { class: 'round', 'data-l': 'Қўлланма', href: '#guide', 'aria-label': 'Қўлланма', title: 'Қўлланма' }, svg(ICON.info, 22)),
-        h('a', { class: 'round star', 'data-l': 'Сақланган', href: '#saved', 'aria-label': 'Сақланганлар', title: 'Сақланганлар' }, svg(ICON.crescent, 22), S.saved.length ? h('span', { class: 'cnt' }, String(S.saved.length)) : ''),
+        h('a', { class: 'round star', 'data-l': 'Сақланган', href: '#saved', 'aria-label': 'Сақланганлар', title: 'Сақланганлар' }, svg(ICON.mark, 22), S.saved.length ? h('span', { class: 'cnt' }, String(S.saved.length)) : ''),
         (() => { const dark = () => S.theme === 'dark' || (S.theme === 'system' && matchMedia('(prefers-color-scheme: dark)').matches);
           const b = h('button', { class: 'round', 'data-l': 'Режим', 'aria-label': 'Ёруғ ёки қоронғи' });
-          const paint = () => { b.replaceChildren(svg(dark() ? ICON.sun : ICON.contrast, 22)); b.title = dark() ? 'Ёруғ режим' : 'Қоронғи режим'; };
+          const paint = () => { b.replaceChildren(svg(dark() ? ICON.sun : ICON.moon, 22)); b.title = dark() ? 'Ёруғ режим' : 'Қоронғи режим'; };
           b.addEventListener('click', () => { S.theme = dark() ? 'light' : 'dark'; save(); applyPrefs(); paint(); }); paint(); return b; })())),
     h('div', { class: 'search' }, svg(ICON.find, 20), input, clearBtn), recEl), backBar, fltEl, body, h('div', { class: 'fbsp' }),
     h('button', { class: 'fbbar', onclick: openFb }, h('span', { class: 'dotg' }), h('span', {}, 'Эътибор қилинг!'), h('span', { class: 'sub' }, 'Илова тест режимида')));
