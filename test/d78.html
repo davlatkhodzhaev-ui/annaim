@@ -2534,9 +2534,11 @@ function openSheet(f, e, btn) {
       h('span', { class: 'l' }, lab(x)), h('span', { class: 'g' }, ((x.translations || [])[0] || {}).meaning || (x.equivalent_to ? '= ' + x.equivalent_to.join(', ') : '')),
       h('span', { class: 'w', lang: 'ar' }, dA(x.arabic_word))))) : '',
     f.uncertain ? h('div', { class: 'warn' }, 'Бу шаклнинг ҳаракатлари китоб билан ҳали солиштирилмаган.') : ''));
+  if (sheet.hidden && !(history.state || {}).kzs) history.pushState({ kzs: 1 }, '');   // d78-nav
   sheet.hidden = false; sheet.scrollTop = 0;
 }
-function closeSheet() { sheet.hidden = true; document.querySelectorAll('.aw.on').forEach(c => c.classList.remove('on')); }
+function closeSheet(nav) { const was = !sheet.hidden; sheet.hidden = true; sheet.style.transform = ''; document.querySelectorAll('.aw.on').forEach(c => c.classList.remove('on'));   // d78-nav
+  if (was && !nav && (history.state || {}).kzs) { KZ_IGN++; history.back(); } }
 
 // ---------- умумий қисмлар ----------
 function entryCard(e) {
@@ -2582,19 +2584,55 @@ const goBack = () => { if (!sheet.hidden) return closeSheet(); const hsh = locat
   if (history.length > 1) history.back(); else go('home'); };
 const goHome = () => { query = ''; letter = ''; if (location.hash === '#home') route(); else go('home'); };
 function navBar() { return h('div', { class: 'navg' }, h('button', { class: 'navb', onclick: goBack, 'aria-label': 'Орқага' }, '← Орқага')); }
-function page(active, ...kids) { closeSheet(); appEl.classList.toggle('bare', !active); renderTabs(active); view.replaceChildren(...kids.flat(Infinity));
+function page(active, ...kids) { closeSheet(true); appEl.classList.toggle('bare', !active); renderTabs(active); view.replaceChildren(...kids.flat(Infinity));
   const hsh = location.hash.replace(/^#/, '');
   if (active !== 'home' || (hsh && hsh !== 'home')) { if (!/^w[1234]$/.test(hsh)) {   // бош саҳифа ва таништирувдан бошқа ҳамма жойда
     let bar = view.querySelector(':scope > .bar');
     if (bar) { const old = bar.querySelector(':scope > button.link'); if (old && /^←/.test(old.textContent)) old.remove(); bar.prepend(navBar()); bar.classList.add('nbar'); }
     else view.prepend(h('div', { class: 'bar nbar' }, navBar())); } }
   window.scrollTo(0, 0); }
-// свайп: ўнгга суриш = орқага (жадвал ёки ёзув майдони устида ишламайди)
-(() => { let sx = 0, sy = 0, st = 0, ok = false;
+// d78-nav: орқага суриш — бармоқ билан бирга чапдан кўрсаткич чиқади; етарли сурилса орқага ўтади
+var KZ_IGN = 0;
+function kzHome() { const hh = location.hash.replace(/^#/, ''); return hh === '' || hh === 'home'; }
+function kzSyncQ() { const st = history.state || {};
+  if (kzHome() && (query || letter)) { if (!st.kzq && !st.kzs) history.pushState({ kzq: 1 }, ''); }
+  else if (!(query || letter) && st.kzq && kzHome()) { KZ_IGN++; history.back(); } }
+window.addEventListener('popstate', () => { if (KZ_IGN) { KZ_IGN--; return; } const st = history.state || {};
+  if (!sheet.hidden && !st.kzs) { closeSheet(true); return; }
+  if (st.kzs && sheet.hidden) { KZ_IGN++; history.back(); return; }
+  if (kzHome() && !st.kzq && (query || letter)) { query = ''; letter = ''; route(); } });
+{ const _route = route; route = function () { const r = _route.apply(this, arguments); try { kzSyncQ(); } catch (x) {} return r; }; }
+(() => { let sx = 0, sy = 0, ok = false, act = false, dx = 0, dy = 0;
   const scrollsX = (n) => { for (; n && n !== document.body; n = n.parentElement) { if (n.scrollWidth > n.clientWidth + 4) { const o = getComputedStyle(n).overflowX; if (o === 'auto' || o === 'scroll') return true; } } return false; };
-  document.addEventListener('touchstart', (ev) => { const t = ev.touches[0]; ok = ev.touches.length === 1 && !/^(INPUT|TEXTAREA|SELECT)$/.test(ev.target.tagName) && !scrollsX(ev.target); sx = t.clientX; sy = t.clientY; st = Date.now(); }, { passive: true });
-  document.addEventListener('touchend', (ev) => { if (!ok) return; const t = ev.changedTouches[0], dx = t.clientX - sx, dy = t.clientY - sy;
-    if (dx > 80 && Math.abs(dy) < 45 && Date.now() - st < 700) goBack(); }, { passive: true }); })();
+  const ind = document.createElement('div'); ind.className = 'kz-swb'; ind.setAttribute('aria-hidden', 'true');
+  ind.innerHTML = '<svg viewBox="0 0 24 24" width="22" height="22"><path d="M15 5l-7 7 7 7" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+  document.body.append(ind);
+  const hide = () => { ind.classList.add('out'); ind.classList.remove('go'); ind.style.transform = ''; ind.style.opacity = ''; };
+  const canBack = () => !sheet.hidden || !kzHome() || !!(query || letter);
+  document.addEventListener('touchstart', (ev) => { const t = ev.touches[0]; let sel = ''; try { sel = String(getSelection() || ''); } catch (x) {}
+    const iosApp = !!(window.Capacitor && Capacitor.getPlatform && Capacitor.getPlatform() === 'ios'), edge = t.clientX < 24 || t.clientX > innerWidth - 24;   // четдан суришни телефоннинг ўзи бажаради (иккита орқага бўлмасин)
+    ok = ev.touches.length === 1 && !/^(INPUT|TEXTAREA|SELECT)$/.test(ev.target.tagName) && !scrollsX(ev.target) && !sel && canBack() && (iosApp || !edge);
+    sx = t.clientX; sy = t.clientY; act = false; dx = dy = 0; }, { passive: true });
+  document.addEventListener('touchmove', (ev) => { if (!ok) return; const t = ev.touches[0]; dx = t.clientX - sx; dy = t.clientY - sy;
+    if (!act) { if (Math.abs(dy) > 12 && Math.abs(dy) > Math.abs(dx)) { ok = false; return; } if (dx > 14 && dx > Math.abs(dy) * 1.4) { act = true; ind.classList.remove('out'); } else return; }
+    const p = Math.max(0, Math.min(1, dx / 100)); ind.style.opacity = String(p); ind.style.transform = 'translate(' + (-56 + p * 70) + 'px,-50%) scale(' + (0.7 + 0.3 * p) + ')'; ind.classList.toggle('go', dx >= 90); }, { passive: true });
+  const end = () => { const fire = ok && act && dx >= 90 && Math.abs(dy) < 80; ok = act = false; hide(); if (fire) goBack(); };
+  document.addEventListener('touchend', end, { passive: true });
+  document.addEventListener('touchcancel', () => { ok = act = false; hide(); }, { passive: true });
+})();
+// d78-nav: пастдан чиқадиган панелни бармоқ билан пастга суриб ёпиш
+(() => { let sy = 0, sx = 0, on = false, act = false, dy = 0;
+  sheet.addEventListener('touchstart', (ev) => { if (ev.touches.length !== 1) { on = false; return; } on = sheet.scrollTop <= 0; sy = ev.touches[0].clientY; sx = ev.touches[0].clientX; dy = 0; act = false; sheet.style.transition = 'none'; }, { passive: true });
+  sheet.addEventListener('touchmove', (ev) => { if (!on) return; const t = ev.touches[0]; dy = t.clientY - sy; const dx = t.clientX - sx;
+    if (!act) { if (dy > 10 && dy > Math.abs(dx)) act = true; else if (dy < -4 || Math.abs(dx) > 12) { on = false; return; } else return; }
+    if (sheet.scrollTop <= 0) sheet.style.transform = 'translateY(' + Math.max(0, dy) + 'px)'; }, { passive: true });
+  sheet.addEventListener('touchend', () => { if (!act) { on = false; sheet.style.transition = ''; return; } on = act = false;
+    sheet.style.transition = 'transform .18s ease';
+    if (dy > 100) { sheet.style.transform = 'translateY(100%)'; setTimeout(() => { closeSheet(); sheet.style.transition = ''; }, 170); }
+    else { sheet.style.transform = ''; setTimeout(() => { sheet.style.transition = ''; }, 200); } }, { passive: true });
+})();
+// d78-nav: тугма ва ҳаволаларни узоқ босганда телефон менюси чиқмасин (мақола матнида чиқаверади)
+document.addEventListener('contextmenu', (ev) => { const t = ev.target; if (t && t.closest && t.closest('button, a, [role="button"], nav, .round, .seg, #tabs')) ev.preventDefault(); });
 
 // ---------- танишув экранлари ----------
 const dots = (n) => h('div', { class: 'dots', 'aria-hidden': 'true' }, [1, 2, 3, 4].map(i => h('i', { class: i === n ? 'on' : '' })));
@@ -2755,11 +2793,11 @@ function renderHome() {
         h('div', { class: 'chips' }, hist.slice(0, 8).map(x => h('button', { class: 'chip' + (HAS_AR.test(x) ? ' ar' : ''), onclick: () => { query = x; letter = ''; fillAll(); } }, x)))) : '',
       wait ? loadBox() : dayCard());
   };
-  const fillAll = () => { input.value = query; clearBtn.hidden = backBar.hidden = !(query || letter); fill(); };
+  const fillAll = () => { input.value = query; clearBtn.hidden = backBar.hidden = !(query || letter); fill(); kzSyncQ(); };
   const backBar = h('div', { class: 'bar', hidden: true }, h('button', { class: 'link', onclick: () => { query = ''; letter = ''; fillAll(); window.scrollTo(0, 0); } }, '← Орқага'));
   const clearBtn = h('button', { class: 'link', style: 'padding:0;min-height:44px', hidden: true, onclick: () => { query = ''; letter = ''; fillAll(); input.focus(); } }, 'Тозалаш');
   let ht = null;
-  input.addEventListener('input', () => { query = input.value; letter = ''; clearBtn.hidden = backBar.hidden = !(query || letter); clearTimeout(fillTimer); fillTimer = setTimeout(fill, hasL(query) ? 260 : 0);   // d70-5б: ҳарфсиз сўров («12») кутмайди
+  input.addEventListener('input', () => { query = input.value; letter = ''; kzSyncQ(); clearBtn.hidden = backBar.hidden = !(query || letter); clearTimeout(fillTimer); fillTimer = setTimeout(fill, hasL(query) ? 260 : 0);   // d70-5б: ҳарфсиз сўров («12») кутмайди
     clearTimeout(ht); ht = setTimeout(() => { if (query.trim() && body.querySelector('.card, .wc')) pushHist(query); }, 1800); });
   input.addEventListener('change', () => { if (query.trim() && body.querySelector('.card, .wc')) pushHist(query); });
   onEnter(input, () => { clearTimeout(fillTimer); clearTimeout(ht); query = input.value; if (query.trim()) { letter = ''; fill(); if (body.querySelector('.card, .wc')) pushHist(query); } });
@@ -3285,6 +3323,15 @@ button,[role="button"],a,label,summary,nav,.seg,.round,.bar,.fbbar,.tabs,#tabs{-
 button,[role="button"]{transition:transform .12s ease,opacity .12s ease}
 button:active,[role="button"]:active{transform:scale(.97);opacity:.88}
 button:focus:not(:focus-visible){outline:none}
+</style>
+<style id="d78-nav">
+html{touch-action:manipulation}
+img,svg{-webkit-user-drag:none}
+.sheet{overscroll-behavior:contain}
+.sheet::before{content:"";display:block;width:40px;height:5px;border-radius:9px;background:var(--line);margin:-6px auto 10px}
+.kz-swb{position:fixed;left:0;top:50%;z-index:70;width:44px;height:44px;border-radius:50%;display:grid;place-items:center;background:var(--surface);color:var(--accent);border:1px solid var(--line);box-shadow:0 4px 14px rgba(0,0,0,.16);transform:translate(-56px,-50%);opacity:0;pointer-events:none}
+.kz-swb.go{background:var(--accent);color:var(--surface);border-color:var(--accent)}
+.kz-swb.out{transition:transform .2s ease,opacity .2s ease}
 </style>
 <script id="kanz-upd">
 (() => {
