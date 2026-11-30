@@ -2591,7 +2591,7 @@ function page(active, ...kids) { closeSheet(true); appEl.classList.toggle('bare'
     if (bar) { const old = bar.querySelector(':scope > button.link'); if (old && /^←/.test(old.textContent)) old.remove(); bar.prepend(navBar()); bar.classList.add('nbar'); }
     else view.prepend(h('div', { class: 'bar nbar' }, navBar())); } }
   window.scrollTo(0, 0); }
-// d78-nav: орқага суриш — бармоқ билан бирга чапдан кўрсаткич чиқади; етарли сурилса орқага ўтади
+// d78-nav: орқага суриш (белгисиз — фойдаланувчи сўрови билан олиб ташланди)
 var KZ_IGN = 0;
 function kzHome() { const hh = location.hash.replace(/^#/, ''); return hh === '' || hh === 'home'; }
 function kzSyncQ() { const st = history.state || {};
@@ -2606,7 +2606,6 @@ window.addEventListener('popstate', () => { if (KZ_IGN) { KZ_IGN--; return; } co
   const scrollsX = (n) => { for (; n && n !== document.body; n = n.parentElement) { if (n.scrollWidth > n.clientWidth + 4) { const o = getComputedStyle(n).overflowX; if (o === 'auto' || o === 'scroll') return true; } } return false; };
   const ind = document.createElement('div'); ind.className = 'kz-swb'; ind.setAttribute('aria-hidden', 'true');
   ind.innerHTML = '<svg viewBox="0 0 24 24" width="22" height="22"><path d="M15 5l-7 7 7 7" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg>';
-  document.body.append(ind);
   const hide = () => { ind.classList.add('out'); ind.classList.remove('go'); ind.style.transform = ''; ind.style.opacity = ''; };
   const canBack = () => !sheet.hidden || !kzHome() || !!(query || letter);
   document.addEventListener('touchstart', (ev) => { const t = ev.touches[0]; let sel = ''; try { sel = String(getSelection() || ''); } catch (x) {}
@@ -3329,9 +3328,6 @@ html{touch-action:manipulation}
 img,svg{-webkit-user-drag:none}
 .sheet{overscroll-behavior:contain}
 .sheet::before{content:"";display:block;width:40px;height:5px;border-radius:9px;background:var(--line);margin:-6px auto 10px}
-.kz-swb{position:fixed;left:0;top:50%;z-index:70;width:44px;height:44px;border-radius:50%;display:grid;place-items:center;background:var(--surface);color:var(--accent);border:1px solid var(--line);box-shadow:0 4px 14px rgba(0,0,0,.16);transform:translate(-56px,-50%);opacity:0;pointer-events:none}
-.kz-swb.go{background:var(--accent);color:var(--surface);border-color:var(--accent)}
-.kz-swb.out{transition:transform .2s ease,opacity .2s ease}
 </style>
 <script id="kanz-upd">
 (() => {
